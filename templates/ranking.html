@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Ranking — AI Resume Screener{% endblock %}
+{% block page_title %}Candidate Leaderboard{% endblock %}
+
+{% block content %}
+<!-- Filter -->
+<div class="card glass-card mb-4 animate-fade-in">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('ranking.leaderboard') }}" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-medium">Filter by Job</label>
+                <select class="form-select" name="job_id" onchange="this.form.submit()">
+                    <option value="">All Jobs</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}" {{ 'selected' if job_id == job.id }}>{{ job.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <span class="badge bg-primary fs-6">{{ leaderboard_data|length }} candidates ranked</span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Score Comparison Chart -->
+{% if leaderboard_data %}
+<div class="card glass-card mb-4 animate-fade-in" style="animation-delay: 0.1s">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="bi bi-graph-up me-2"></i>Top Candidates Score Comparison</h6>
+    </div>
+    <div class="card-body">
+        <canvas id="rankingChart" height="250"></canvas>
+    </div>
+</div>
+
+<!-- Leaderboard Table -->
+<div class="card glass-card animate-fade-in" style="animation-delay: 0.2s">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="bi bi-trophy-fill me-2"></i>Leaderboard</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Job</th>
+                        <th>Category</th>
+                        <th>ATS Score</th>
+                        <th>Match Score</th>
+                        <th>Combined</th>
+                        <th>Skills</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in leaderboard_data %}
+                    <tr class="{{ 'table-warning' if data.rank <= 3 }}">
+                        <td>
+                            {% if data.rank == 1 %}
+                            <span class="badge bg-warning text-dark fs-6"><i class="bi bi-trophy-fill"></i> 1</span>
+                            {% elif data.rank == 2 %}
+                            <span class="badge bg-secondary fs-6"><i class="bi bi-trophy"></i> 2</span>
+                            {% elif data.rank == 3 %}
+                            <span class="badge" style="background: #cd7f32; font-size: 0.85rem;"><i class="bi bi-trophy"></i> 3</span>
+                            {% else %}
+                            <span class="fw-bold text-muted">#{{ data.rank }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">{{ data.candidate.name[0] if data.candidate.name else '?' }}</div>
+                                <div>
+                                    <span class="fw-medium">{{ data.candidate.name }}</span>
+                                    <br><small class="text-muted">{{ data.candidate.email or '' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><small>{{ data.job.title if data.job else '—' }}</small></td>
+                        <td><span class="badge bg-info-subtle text-info">{{ data.analysis.category }}</span></td>
+                        <td>
+                            <span class="fw-bold {{ 'text-success' if data.analysis.ats_score >= 70 else 'text-warning' if data.analysis.ats_score >= 40 else 'text-danger' }}">
+                                {{ data.analysis.ats_score }}%
+                            </span>
+                        </td>
+                        <td><span class="fw-bold text-primary">{{ data.analysis.match_score }}%</span></td>
+                        <td><span class="badge bg-dark fs-6">{{ data.combined_score }}%</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ data.skills_count }}</span></td>
+                        <td>
+                            <a href="{{ url_for('analysis.candidate_detail', candidate_id=data.candidate.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-trophy fs-1 text-muted"></i>
+    <h4 class="mt-3 text-muted">No candidates ranked yet</h4>
+    <p class="text-muted">Upload and analyze resumes to see the leaderboard.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if leaderboard_data %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const names = {{ chart_names | safe }};
+    const atsScores = {{ chart_ats | safe }};
+    const matchScores = {{ chart_match | safe }};
+    const combinedScores = {{ chart_combined | safe }};
+
+    const ctx = document.getElementById('rankingChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: names,
+            datasets: [
+                {
+                    label: 'ATS Score',
+                    data: atsScores,
+                    backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                    borderColor: 'rgb(99, 102, 241)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Match Score',
+                    data: matchScores,
+                    backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                    borderColor: 'rgb(16, 185, 129)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Combined',
+                    data: combinedScores,
+                    backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                    borderColor: 'rgb(245, 158, 11)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { callback: v => v + '%' }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

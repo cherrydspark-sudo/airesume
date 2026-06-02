@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Create Job — AI Resume Screener{% endblock %}
+{% block page_title %}Create New Job Opening{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card glass-card animate-fade-in">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Job Details
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('jobs.create_job') }}" id="createJobForm">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label fw-medium">Job Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Senior Machine Learning Engineer" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="department" class="form-label fw-medium">Department</label>
+                            <select class="form-select" id="department" name="department">
+                                <option value="Engineering">Engineering</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="AI/ML">AI/ML</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="Cyber Security">Cyber Security</option>
+                                <option value="Cloud">Cloud</option>
+                                <option value="Product">Product</option>
+                                <option value="Design">Design</option>
+                                <option value="QA">QA</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="description" class="form-label fw-medium">Job Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="description" name="description" rows="6"
+                                placeholder="Describe the role, responsibilities, and requirements in detail. This text will be used for AI-powered resume matching..." required></textarea>
+                            <small class="text-muted">A detailed description improves AI matching accuracy.</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="required_skills" class="form-label fw-medium">Required Skills <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="required_skills" name="required_skills" rows="3"
+                                placeholder="e.g. Python, TensorFlow, Machine Learning, Deep Learning, NLP, Docker, AWS" required></textarea>
+                            <small class="text-muted">Comma-separated list of required technical skills.</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="min_experience" class="form-label fw-medium">Min Experience (years)</label>
+                            <input type="number" class="form-control" id="min_experience" name="min_experience" min="0" max="30" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="min_education" class="form-label fw-medium">Min Education</label>
+                            <select class="form-select" id="min_education" name="min_education">
+                                <option value="Bachelor's">Bachelor's Degree</option>
+                                <option value="Master's">Master's Degree</option>
+                                <option value="Ph.D.">Ph.D.</option>
+                                <option value="Associate">Associate Degree</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="Any">Any</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="location" class="form-label fw-medium">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" value="Remote" placeholder="e.g. Remote, New York, Bangalore">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle-fill me-2"></i>Create Job
+                        </button>
+                        <a href="{{ url_for('jobs.list_jobs') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

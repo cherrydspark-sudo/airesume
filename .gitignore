@@ -1,0 +1,27 @@
+# Virtual Environment
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Instance & Database
+instance/
+*.sqlite3
+*.db
+
+# Uploads & Logs
+uploads/
+logs/
+*.log
+
+# VS Code
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db

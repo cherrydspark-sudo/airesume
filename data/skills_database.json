@@ -1,0 +1,89 @@
+{
+    "programming_languages": [
+        "Python", "Java", "JavaScript", "C++", "C#", "C", "Go", "Rust", "Ruby",
+        "Swift", "Kotlin", "TypeScript", "PHP", "R", "Scala", "Perl", "MATLAB",
+        "Julia", "Dart", "Lua", "Haskell", "Elixir", "Clojure", "Groovy",
+        "Objective-C", "Shell", "Bash", "PowerShell", "SQL", "PL/SQL", "VBA",
+        "Assembly", "Fortran", "COBOL", "Solidity"
+    ],
+    "web_frameworks": [
+        "React", "Angular", "Vue.js", "Svelte", "Next.js", "Nuxt.js", "Gatsby",
+        "Django", "Flask", "FastAPI", "Spring Boot", "Spring", "Express.js",
+        "Node.js", "Ruby on Rails", "ASP.NET", "Laravel", "Symfony", "CodeIgniter",
+        "Gin", "Echo", "Fiber", "Actix", "Rocket", "Phoenix", "Ember.js",
+        "Backbone.js", "jQuery", "Bootstrap", "Tailwind CSS", "Material UI",
+        "Ant Design", "Chakra UI"
+    ],
+    "databases": [
+        "MySQL", "PostgreSQL", "MongoDB", "Redis", "Elasticsearch", "SQLite",
+        "Oracle", "SQL Server", "MariaDB", "Cassandra", "DynamoDB", "Firebase",
+        "Neo4j", "InfluxDB", "CouchDB", "RethinkDB", "Memcached", "Couchbase",
+        "Amazon RDS", "Amazon Aurora", "Azure SQL", "Cloud SQL", "Supabase"
+    ],
+    "cloud_platforms": [
+        "AWS", "Azure", "GCP", "Google Cloud", "Heroku", "DigitalOcean",
+        "IBM Cloud", "Oracle Cloud", "Alibaba Cloud", "Vercel", "Netlify",
+        "Cloudflare", "Linode", "Vultr", "OpenStack", "VMware",
+        "Amazon EC2", "Amazon S3", "Amazon Lambda", "Amazon ECS", "Amazon EKS",
+        "Azure Functions", "Azure DevOps", "Cloud Run", "Cloud Functions"
+    ],
+    "devops_tools": [
+        "Docker", "Kubernetes", "Jenkins", "GitLab CI", "GitHub Actions",
+        "Terraform", "Ansible", "Chef", "Puppet", "SaltStack", "CircleCI",
+        "Travis CI", "ArgoCD", "Helm", "Prometheus", "Grafana", "Nagios",
+        "Datadog", "New Relic", "Splunk", "ELK Stack", "Logstash", "Kibana",
+        "Vagrant", "Packer", "Consul", "Vault", "Istio", "Envoy", "Nginx",
+        "Apache", "HAProxy", "Caddy"
+    ],
+    "ai_ml": [
+        "TensorFlow", "PyTorch", "Scikit-Learn", "Keras", "OpenCV", "NLTK",
+        "SpaCy", "Hugging Face", "XGBoost", "LightGBM", "CatBoost",
+        "Pandas", "NumPy", "SciPy", "Matplotlib", "Seaborn", "Plotly",
+        "Transformers", "BERT", "GPT", "LLM", "RAG", "LangChain",
+        "Computer Vision", "NLP", "Deep Learning", "Machine Learning",
+        "Neural Networks", "Reinforcement Learning", "GANs",
+        "Random Forest", "Decision Tree", "SVM", "KNN", "Naive Bayes",
+        "Gradient Boosting", "YOLO", "Stable Diffusion", "Diffusion Models",
+        "MLflow", "Weights & Biases", "DVC", "Feature Store",
+        "Model Serving", "TensorRT", "ONNX", "MLOps"
+    ],
+    "data_engineering": [
+        "Apache Spark", "Hadoop", "Kafka", "Airflow", "dbt", "Snowflake",
+        "BigQuery", "Redshift", "Databricks", "Hive", "Presto", "Trino",
+        "Flink", "Storm", "NiFi", "ETL", "ELT", "Data Pipeline",
+        "Data Warehouse", "Data Lake", "Delta Lake", "Iceberg",
+        "Apache Beam", "Fivetran", "Stitch", "Talend", "Informatica"
+    ],
+    "cybersecurity": [
+        "Penetration Testing", "SIEM", "Firewall", "IDS/IPS",
+        "Vulnerability Assessment", "Encryption", "PKI", "OAuth", "JWT",
+        "OWASP", "SOC", "Threat Intelligence", "Malware Analysis",
+        "Forensics", "Wireshark", "Metasploit", "Burp Suite", "Nmap",
+        "Kali Linux", "Snort", "Suricata", "CrowdStrike", "Carbon Black",
+        "Zero Trust", "Identity Management", "IAM", "RBAC", "WAF",
+        "DLP", "CASB", "EDR", "XDR", "SOAR", "Compliance", "GDPR",
+        "ISO 27001", "NIST", "SOC 2", "PCI DSS", "HIPAA"
+    ],
+    "mobile_development": [
+        "React Native", "Flutter", "SwiftUI", "UIKit", "Jetpack Compose",
+        "Android SDK", "iOS SDK", "Xamarin", "Ionic", "Cordova",
+        "Mobile Testing", "App Store", "Google Play", "Push Notifications"
+    ],
+    "testing": [
+        "Unit Testing", "Integration Testing", "E2E Testing", "Selenium",
+        "Cypress", "Jest", "Mocha", "Pytest", "JUnit", "TestNG",
+        "Playwright", "Puppeteer", "Postman", "SoapUI", "JMeter",
+        "LoadRunner", "Gatling", "BDD", "TDD", "Cucumber", "Robot Framework"
+    ],
+    "version_control": [
+        "Git", "GitHub", "GitLab", "Bitbucket", "SVN", "Mercurial",
+        "Azure Repos", "Code Review", "Pull Request", "Branching Strategy"
+    ],
+    "soft_skills": [
+        "Leadership", "Communication", "Problem Solving", "Teamwork",
+        "Critical Thinking", "Project Management", "Agile", "Scrum",
+        "Kanban", "Time Management", "Adaptability", "Mentoring",
+        "Presentation", "Negotiation", "Conflict Resolution",
+        "Strategic Planning", "Stakeholder Management", "Cross-functional"
+    ]
+}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} — AI Resume Screener{% endblock %}
+{% block page_title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<!-- Job Info Card -->
+<div class="card glass-card mb-4 animate-fade-in">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="badge {{ 'bg-success' if job.status == 'active' else 'bg-secondary' }} fs-6">{{ job.status | capitalize }}</span>
+                    <span class="text-muted"><i class="bi bi-building me-1"></i>{{ job.department }}</span>
+                    <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                </div>
+                <p class="mb-2">{{ job.description[:300] }}{% if job.description|length > 300 %}...{% endif %}</p>
+                <div class="mb-2">
+                    <strong>Required Skills:</strong>
+                    {% for skill in job.get_required_skills_list() %}
+                    <span class="badge bg-primary-subtle text-primary me-1">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                <div class="text-muted small">
+                    <span class="me-3"><i class="bi bi-clock me-1"></i>{{ job.min_experience }}+ years experience</span>
+                    <span><i class="bi bi-mortarboard me-1"></i>{{ job.min_education }}</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <div class="d-flex gap-2 justify-content-lg-end">
+                    <a href="{{ url_for('upload.upload_resumes') }}?job_id={{ job.id }}" class="btn btn-success">
+                        <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Resumes
+                    </a>
+                    <form method="POST" action="{{ url_for('jobs.toggle_status', job_id=job.id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-outline-warning">
+                            <i class="bi bi-toggle-on me-1"></i>{{ 'Close' if job.status == 'active' else 'Reopen' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('jobs.delete_job', job_id=job.id) }}" class="d-inline" onsubmit="return confirm('Delete this job and all associated analyses?');">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash3 me-1"></i>Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Candidates Table -->
+<div class="card glass-card animate-fade-in" style="animation-delay: 0.2s">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-people-fill me-2"></i>Candidates ({{ candidates_data|length }})
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if candidates_data %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Candidate</th>
+                        <th>Category</th>
+                        <th>ATS Score</th>
+                        <th>Match Score</th>
+                        <th>Combined</th>
+                        <th>Skills</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in candidates_data %}
+                    <tr>
+                        <td><span class="fw-bold text-muted">{{ loop.index }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">{{ data.candidate.name[0] if data.candidate.name else '?' }}</div>
+                                <div>
+                                    <span class="fw-medium">{{ data.candidate.name }}</span>
+                                    <br><small class="text-muted">{{ data.candidate.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-info-subtle text-info">{{ data.analysis.category }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1 me-2" style="height: 6px; width: 60px;">
+                                    <div class="progress-bar {{ 'bg-success' if data.analysis.ats_score >= 70 else 'bg-warning' if data.analysis.ats_score >= 40 else 'bg-danger' }}"
+                                         style="width: {{ data.analysis.ats_score }}%"></div>
+                                </div>
+                                <span class="fw-medium">{{ data.analysis.ats_score }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1 me-2" style="height: 6px; width: 60px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ data.analysis.match_score }}%"></div>
+                                </div>
+                                <span class="fw-medium">{{ data.analysis.match_score }}%</span>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-dark fs-6">{{ data.combined_score }}%</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ data.candidate.get_skills_list()|length }}</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('analysis.candidate_detail', candidate_id=data.candidate.id, job_id=job.id) }}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('analysis.skill_gap_view', candidate_id=data.candidate.id, job_id=job.id) }}" class="btn btn-sm btn-outline-info" title="Skill Gap">
+                                    <i class="bi bi-diagram-3"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No candidates yet for this job.</p>
+            <a href="{{ url_for('upload.upload_resumes') }}" class="btn btn-success">
+                <i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Resumes
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

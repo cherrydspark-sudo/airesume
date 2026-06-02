@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}{{ candidate.name }} — AI Resume Screener{% endblock %}
+{% block page_title %}Candidate Analysis{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('analysis.candidates') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Candidates
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Profile + Scores -->
+    <div class="col-lg-4">
+        <!-- Profile Card -->
+        <div class="card glass-card mb-4 animate-fade-in">
+            <div class="card-body text-center">
+                <div class="avatar-xl mx-auto mb-3">{{ candidate.name[0] if candidate.name else '?' }}</div>
+                <h4 class="fw-bold">{{ candidate.name }}</h4>
+                {% if analysis %}
+                <span class="badge bg-info-subtle text-info fs-6 mb-3">{{ analysis.category }}</span>
+                {% endif %}
+
+                <div class="text-start mt-3">
+                    {% if candidate.email %}
+                    <div class="mb-2"><i class="bi bi-envelope-fill text-primary me-2"></i>{{ candidate.email }}</div>
+                    {% endif %}
+                    {% if candidate.phone %}
+                    <div class="mb-2"><i class="bi bi-phone-fill text-success me-2"></i>{{ candidate.phone }}</div>
+                    {% endif %}
+                    <div class="mb-2"><i class="bi bi-mortarboard-fill text-warning me-2"></i>{{ candidate.education }}</div>
+                    <div class="mb-2"><i class="bi bi-clock-fill text-info me-2"></i>{{ candidate.experience_years }} years experience</div>
+                    <div class="mb-2"><i class="bi bi-file-earmark-text text-secondary me-2"></i>{{ candidate.resume_filename }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Card -->
+        {% if analysis %}
+        <div class="card glass-card mb-4 animate-fade-in" style="animation-delay: 0.1s">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-speedometer2 me-2"></i>Scores</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">ATS Score</span>
+                        <span class="fw-bold {{ 'text-success' if analysis.ats_score >= 70 else 'text-warning' if analysis.ats_score >= 40 else 'text-danger' }}">{{ analysis.ats_score }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {{ 'bg-success' if analysis.ats_score >= 70 else 'bg-warning' if analysis.ats_score >= 40 else 'bg-danger' }}"
+                             style="width: {{ analysis.ats_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Match Score</span>
+                        <span class="fw-bold text-primary">{{ analysis.match_score }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: {{ analysis.match_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">TF-IDF Score</span>
+                        <span class="fw-bold text-info">{{ analysis.tfidf_score }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {{ analysis.tfidf_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Semantic Score</span>
+                        <span class="fw-bold" style="color: #8b5cf6;">{{ analysis.semantic_score }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" style="width: {{ analysis.semantic_score }}%; background: #8b5cf6;"></div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h3 class="fw-bold mb-0 {{ 'text-success' if analysis.combined_score >= 70 else 'text-warning' if analysis.combined_score >= 40 else 'text-danger' }}">
+                        {{ analysis.combined_score }}%
+                    </h3>
+                    <small class="text-muted">Combined Score</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Details -->
+    <div class="col-lg-8">
+        <!-- ATS Breakdown Chart -->
+        {% if ats_breakdown %}
+        <div class="card glass-card mb-4 animate-fade-in" style="animation-delay: 0.2s">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-bar-chart-fill me-2"></i>ATS Score Breakdown</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="atsBreakdownChart" height="200"></canvas>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        <div class="card glass-card mb-4 animate-fade-in" style="animation-delay: 0.3s">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0"><i class="bi bi-tools me-2"></i>Skills ({{ skills|length }})</h6>
+                {% if analysis %}
+                <a href="{{ url_for('analysis.skill_gap_view', candidate_id=candidate.id) }}" class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-diagram-3 me-1"></i>Skill Gap Analysis
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if skills %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in skills %}
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No skills detected.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Certifications & Projects -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card glass-card h-100 animate-fade-in" style="animation-delay: 0.4s">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0"><i class="bi bi-award-fill me-2"></i>Certifications</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if certifications %}
+                        <ul class="list-unstyled mb-0">
+                            {% for cert in certifications %}
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ cert }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-muted mb-0">No certifications found.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card glass-card h-100 animate-fade-in" style="animation-delay: 0.5s">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0"><i class="bi bi-folder-fill me-2"></i>Projects</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if projects %}
+                        <ul class="list-unstyled mb-0">
+                            {% for proj in projects %}
+                            <li class="mb-2"><i class="bi bi-arrow-right-circle text-primary me-2"></i>{{ proj }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-muted mb-0">No projects found.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        {% if recommendations %}
+        <div class="card glass-card animate-fade-in" style="animation-delay: 0.6s">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-lightbulb-fill me-2"></i>Improvement Recommendations</h6>
+            </div>
+            <div class="card-body">
+                {% for rec in recommendations %}
+                <div class="alert alert-info d-flex align-items-start mb-2">
+                    <i class="bi bi-info-circle-fill me-2 mt-1"></i>
+                    <span>{{ rec }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if ats_breakdown %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const labels = {{ breakdown_labels | safe }};
+    const values = {{ breakdown_values | safe }};
+
+    const prettyLabels = labels.map(l => {
+        return l.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    });
+
+    const ctx = document.getElementById('atsBreakdownChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: prettyLabels,
+            datasets: [{
+                label: 'ATS Breakdown',
+                data: values,
+                backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                borderColor: 'rgb(99, 102, 241)',
+                pointBackgroundColor: 'rgb(99, 102, 241)',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: 'rgb(99, 102, 241)',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20 }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}
